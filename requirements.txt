@@ -1,0 +1,8 @@
+tensorflow
+flask
+pillow
+numpy
+# splitfolders (not found for current python version, please install manually if needed)
+opencv-python
+flask-cors
+kivy

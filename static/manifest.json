@@ -1,0 +1,21 @@
+{
+  "name": "Cabbage Disease Detection",
+  "short_name": "CabbageDetect",
+  "description": "Detect diseases in cabbage using AI",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f4f4",
+  "theme_color": "#27ae60",
+  "icons": [
+    {
+      "src": "/static/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

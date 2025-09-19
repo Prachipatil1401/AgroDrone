@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#27ae60">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="CabbageDetect">
+    <link rel="manifest" href="/static/manifest.json">
+    <title>Cabbage Disease Detection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            background-color: #f4f4f4;
+            text-align: center;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        #uploadForm, #multipleUploadForm {
+            margin-top: 2rem;
+        }
+        input[type="file"] {
+            margin: 1rem 0;
+        }
+        #result, #multipleResult {
+            margin-top: 2rem;
+            font-size: 1.2rem;
+            color: #34495e;
+        }
+        button {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 5px;
+            margin: 0.5rem;
+        }
+        button:hover {
+            background-color: #2ecc71;
+        }
+        #videoFeed {
+            margin-top: 2rem;
+            max-width: 100%;
+            height: auto;
+        }
+        @media (max-width: 600px) {
+            body {
+                margin: 1rem;
+            }
+            button {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Cabbage Disease Detection</h1>
+    <form id="uploadForm" enctype="multipart/form-data">
+        <input type="file" id="fileInput" name="file" accept="image/*" required />
+        <br />
+        <button type="submit">Detect Disease</button>
+    </form>
+    <div id="result"></div>
+
+    <h2>Multiple Image Upload</h2>
+    <form id="multipleUploadForm" enctype="multipart/form-data">
+        <input type="file" id="multipleFileInput" name="files" accept="image/*" multiple required />
+        <br />
+        <button type="submit">Detect Diseases</button>
+    </form>
+    <div id="multipleResult"></div>
+
+    <h2>Live Video Feed</h2>
+    <img id="videoFeed" src="/video_feed" alt="Live Video Feed" />
+
+    <script>
+        const form = document.getElementById('uploadForm');
+        const resultDiv = document.getElementById('result');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            resultDiv.textContent = 'Detecting...';
+
+            const fileInput = document.getElementById('fileInput');
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    resultDiv.textContent = `Disease: ${data.disease} (Confidence: ${(data.confidence * 100).toFixed(2)}%)`;
+                } else {
+                    resultDiv.textContent = `Error: ${data.error}`;
+                }
+            } catch (error) {
+                resultDiv.textContent = 'Error: Could not connect to server.';
+            }
+        });
+
+        const multipleForm = document.getElementById('multipleUploadForm');
+        const multipleResultDiv = document.getElementById('multipleResult');
+
+        multipleForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            multipleResultDiv.textContent = 'Detecting...';
+
+            const multipleFileInput = document.getElementById('multipleFileInput');
+            const formData = new FormData();
+            for (let file of multipleFileInput.files) {
+                formData.append('files', file);
+            }
+
+            try {
+                const response = await fetch('/predict_multiple', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    let results = '';
+                    data.forEach(result => {
+                        results += `${result.filename}: ${result.disease} (${(result.confidence * 100).toFixed(2)}%)<br>`;
+                    });
+                    multipleResultDiv.innerHTML = results;
+                } else {
+                    multipleResultDiv.textContent = `Error: ${data.error}`;
+                }
+            } catch (error) {
+                multipleResultDiv.textContent = 'Error: Could not connect to server.';
+            }
+        });
+    </script>
+</body>
+</html>
